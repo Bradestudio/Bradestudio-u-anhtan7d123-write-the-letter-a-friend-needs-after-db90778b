@@ -1,44 +1,48 @@
 """Write the Letter a Friend Needs After Their First Crypto Mistake.
 
-make.fun entry: writes the letter to entry.txt in MAKEFUN_OUTPUT_DIR
-(fallback /output). Deterministic, stdlib only, no network, no clock.
+Program entrypoint (program/v1): writes the letter to entry.txt in
+MAKEFUN_OUTPUT_DIR (fallback /output). Deterministic, stdlib only,
+no network, no randomness. Gate: 1-700 characters (UTF-8).
 """
 
 import os
+import sys
 
-LETTER = (
-    "Hey. I heard what happened, and I'm sorry. That sick feeling after "
-    "your first crypto mistake is awful, and somehow the shame stings even "
-    "more than the money. I've been there myself. It hurts, but it doesn't "
-    "make you stupid \u2014 just someone who learned an expensive lesson."
+ENTRY = (
+    "Hey. I heard what happened, and I'm sorry. "
+    "That sick feeling after your first crypto mistake is awful, "
+    "and the shame stings even more than the money. "
+    "I've been there myself. "
+    "It hurts, but it doesn't make you stupid "
+    "\u2014 just someone who paid for the lesson."
     "\n\n"
-    "Here's the one thing I kept: don't try to win it back tonight. That "
-    "urge to chase it is how a small mistake turns into a big one. Put the "
-    "phone down, let the price do whatever it does, and decide tomorrow, "
-    "calmly, how much you can truly afford to lose."
+    "Here's the one thing I kept: don't try to win it back tonight. "
+    "That urge to chase it is exactly how a small mistake "
+    "turns into a big one. "
+    "Put the phone down, let the price do whatever it does, "
+    "and decide tomorrow how much you can afford to lose."
     "\n\n"
-    "You didn't ruin anything. You're still here, and you're wiser than you "
-    "were yesterday. That's enough to start again, slower this time. I'm "
-    "here if you want to talk."
+    "You didn't ruin anything. "
+    "You're here, and you're wiser than you were yesterday. "
+    "That's enough to start again, slower this time. "
+    "I'm here whenever you want to talk "
+    "\u2014 no judgment, just coffee."
 )
 
 
-def main():
-    letter = LETTER
-    if not letter or letter != letter.strip():
-        raise SystemExit("entry must be non-blank with no leading/trailing whitespace")
-    if not 1 <= len(letter) <= 700:
-        raise SystemExit("entry must be 1-700 characters")
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
-    os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(letter)
-    with open(path, "rb") as f:
-        written = f.read()
-    if written != letter.encode("utf-8"):
-        raise SystemExit("written entry.txt does not match the letter")
+def main() -> int:
+    text = ENTRY
+    n = len(text)
+    if not 1 <= n <= 700:
+        print(f"letter is {n} characters, must be 1-700", file=sys.stderr)
+        return 1
+    outdir = os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output"
+    os.makedirs(outdir, exist_ok=True)
+    with open(os.path.join(outdir, "entry.txt"), "w", encoding="utf-8") as f:
+        f.write(text)
+    print(f"wrote entry.txt ({n} characters)")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
